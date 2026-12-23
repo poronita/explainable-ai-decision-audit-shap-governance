@@ -1,0 +1,30 @@
+:root{--ink:#18181b;--mute:#63636b;--line:#e6e6ea;--bg:#f4f5f8;--blue:#2a78d6;--red:#d9534f;--green:#1f8a5b;--amber:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(120deg,#0f1b3d,#1d4e89 55%,#1f8a8a);color:#fff;padding:36px 24px 56px}
+header .in,main{max-width:1080px;margin:auto}
+header h1{margin:0 0 6px;font-size:30px} header p{margin:0;opacity:.85;max-width:720px}
+header a{color:#fff}
+.chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.chips span{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:2px 12px;font-size:12px}
+main{padding:0 24px 48px;margin-top:-28px}
+nav{display:flex;gap:6px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 24px rgba(16,24,40,.1)}
+nav button{border:0;background:none;padding:9px 16px;border-radius:8px;font:inherit;cursor:pointer;color:var(--mute)}
+nav button.on{background:var(--ink);color:#fff}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;overflow-x:auto}
+.card h2{margin:0 0 4px;font-size:17px}.hint{color:var(--mute);font-size:13px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:28px}.kpi span{color:var(--mute);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left}
+button.act{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%}
+.pill{display:inline-block;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;background:#eef}
+.note{background:#fff7e0;border-left:4px solid var(--amber);border-radius:8px;padding:10px 14px}
+svg text{font-size:11px;fill:#444}
+footer{max-width:1080px;margin:auto;padding:0 24px 40px;color:var(--mute);font-size:13px}

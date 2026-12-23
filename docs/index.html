@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainable AI Decision Audit | live app</title>
+<meta name="description" content="Try an explainable AI decision audit: what-if prediction, SHAP reasons, model statistics, CSV scoring and an audit log.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="in">
+<h1>Explainable AI Decision Audit</h1>
+<p>Move the inputs, see the score, read why, check how far to trust it, and record who decided.</p>
+<div class="chips"><span>Runs in your browser</span><span>Made-up data</span><span>Exact SHAP values</span><span><a href="https://github.com/poronita/explainable-ai-decision-audit-shap-governance">Code and write-up</a></span></div>
+</div></header>
+<main>
+<nav id="nav"></nav>
+
+<section class="tab" data-name="Try it">
+  <div class="grid">
+    <div class="card"><h2>A district</h2><p class="hint">Start from an example, then change anything.</p>
+      <select id="pick"></select><div id="sliders"></div></div>
+    <div class="card"><h2>The answer</h2>
+      <div style="font-size:52px;font-weight:700" id="score"></div>
+      <span class="pill" id="band"></span> <span class="hint" id="range"></span>
+      <p class="note" id="flag"></p><div id="water"></div>
+      <p class="hint">Red raises the score, blue lowers it, from the average district.</p></div>
+  </div>
+  <div class="card"><h2>Record the decision</h2>
+    <select id="decision"><option>Accept</option><option>Change</option><option>Reject</option></select>
+    <input id="reason" placeholder="Reason (required)" size="36"> <input id="who" placeholder="Reviewer">
+    <button class="act" id="save">Add to log</button><button class="act alt" id="export">Download log</button>
+    <table id="log"></table></div>
+</section>
+
+<section class="tab" data-name="Statistics">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>Is the complex model worth it?</h2><p class="hint">Five-fold cross-validation. Lower error is better.</p><table id="cv"></table><p class="note" id="verdict"></p></div>
+  <div class="grid">
+    <div class="card"><h2>Predicted against actual</h2><p class="hint">Points on the line are perfect.</p><div id="scatter"></div></div>
+    <div class="card"><h2>Where the errors fall</h2><p class="hint">Actual minus predicted, 200 unseen districts.</p><div id="hist"></div></div>
+    <div class="card"><h2>Permutation importance</h2><p class="hint">Extra error when one input is shuffled (mean, sd).</p><div id="perm"></div></div>
+    <div class="card"><h2>Error by region</h2><p class="hint">With 95% bootstrap intervals.</p><table id="regions"></table></div>
+  </div>
+  <div class="card"><h2>Band confusion</h2><p class="hint">Rows are the true band, columns the predicted one.</p><table id="confusion"></table></div>
+  <div class="card"><h2>Correlation between inputs</h2><p class="hint">Related inputs share credit in any explanation.</p><table id="corr"></table></div>
+</section>
+
+<section class="tab" data-name="Score your file">
+  <div class="card"><h2>Score many districts</h2>
+    <p class="hint">Upload a CSV with a header row. The file stays on your computer.</p>
+    <input type="file" id="file" accept=".csv">
+    <button class="act alt" id="sample">Download sample CSV</button>
+    <button class="act" id="run">Score the 60 examples</button>
+    <button class="act alt" id="download">Download results</button>
+    <p id="status" class="hint"></p><div id="summary"></div><table id="batch"></table></div>
+</section>
+</main>
+<footer>A demonstration on synthetic data. Explanations describe the model, not cause and effect. A person decides.</footer>
+<script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body>
+</html>

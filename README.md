@@ -1,3 +1,7 @@
+![Explainable AI Decision Audit](docs/banner.png)
+
+![licence](https://img.shields.io/badge/licence-MIT-blue) ![code](https://img.shields.io/badge/code-Python_and_JavaScript-1f8a8a) ![data](https://img.shields.io/badge/data-made_up-b7791f) ![app](https://img.shields.io/badge/app-runs_in_browser-1f8a5b)
+
 # Explainable AI Decision Audit: SHAP explanations for government decisions
 
 > If an officer cannot say why a district was rated "Critical", the rating will not survive its first challenge.
@@ -8,6 +12,34 @@ is groundwater stress rating by district.
 `Explainable AI` · `SHAP` · `AI governance` · `Public sector` · `Human-in-the-loop`
 
 ![What moves the score](docs/drivers.png)
+
+**[Open the live app](https://poronita.github.io/explainable-ai-decision-audit-shap-governance/)** · nothing to install, nothing sent to a server.
+
+![Headline numbers](docs/numbers.png)
+
+## Contents
+- [Try it live](#try-it-live)
+- [The situation](#the-situation)
+- [The solution](#the-solution)
+- [The proof](#the-proof)
+- [Using it for governance](#using-it-for-governance)
+- [How to do it better](#how-to-do-it-better)
+- [How it works](#how-it-works)
+- [Run it](#run-it)
+- [Limits](#limits)
+- [What is in the box](#what-is-in-the-box)
+- [About this work](#about-this-work)
+
+## Try it live
+Move eight sliders, see the score and its reasons, read the model statistics, score your own CSV file and keep a decision log.
+
+**Try a district**
+
+![Try a district](docs/app-try.png)
+
+**The statistics**
+
+![The statistics](docs/app-stats.png)
 
 ## The situation
 A department has more districts than it can study closely. A model can rank them. But money,
@@ -36,17 +68,24 @@ flowchart LR
 
 ![One decision explained](docs/one-decision.png)
 
-## What the demonstration showed
-| Measure | Value |
-|---|---|
-| Error on 200 unseen districts | 4.74 points |
-| R² | 0.86 |
-| Strongest factor | water drawn as % of recharge |
-| Predictions flagged for a second look | 30 of 60 |
+## The proof
+Every number below is produced by `analysis.py` and shown again in the app.
 
-**My reading:** half the list being flagged is the most useful finding. The model's error is as wide
-as the margin around each band edge. A department should know that before it attaches consequences
-to the bands.
+| Check | Result |
+|---|---|
+| Average error, 200 unseen districts | 4.74 points (95% bootstrap interval 4.27 to 5.24) |
+| R² | 0.86 |
+| 90% range around a score (split from out-of-fold errors) | ±9.6 points; held 88% of the time |
+| District placed in the right band | 82% |
+
+| Model, five-fold cross-validation | Error (MAE) | R² |
+|---|---|---|
+| Random forest | 4.57 | 0.866 |
+| **Linear regression** | **3.23** | **0.936** |
+| Guess the average | 12.78 | -0.006 |
+
+**What I learned:** the simpler model wins on this data. I would tell a department that before they
+paid for complexity. The forest stays here to show how a harder-to-read model can still be audited.
 
 ## Using it for governance
 | Role | Uses | Accountable for |
@@ -59,8 +98,8 @@ to the bands.
 ## How to do it better
 | Today | Next | Later |
 |---|---|---|
-| Made-up data | Measured CGWB and India-WRIS figures, with gaps shown | Scheduled refresh with data quality checks |
-| One point estimate | A range on every score | Bands set from the real cost of each mistake |
+| Made-up data | Measured official groundwater records, with gaps shown | Scheduled refresh with data quality checks |
+| A 90% range on every score | Ranges that adapt to each district | Bands set from the real cost of each mistake |
 | SHAP values | Stability checks across retraining | Plain-language reasons in local languages |
 | Log downloaded as a file | Signed-in reviewers, tamper-evident store | Appeals linked to the original decision |
 | Accuracy only | Error compared across regions | Drift alerts and a retirement rule |
@@ -85,15 +124,31 @@ taken on a score alone.
 | Reasons read as causes | Wording says "the model used", field check before action |
 | Data missing for some blocks | Show as unknown, never as safe |
 
+## How it works
+1. `audit.py` makes the synthetic districts, trains the forest and computes exact Shapley values over all 256 input subsets.
+2. `analysis.py` runs cross-validation, bootstrap intervals, permutation importance, region and band checks, then exports the model to `docs/data.js`.
+3. `docs/engine.js` runs the same model in the browser. A test checks that browser and Python give the same scores.
+
 ## Run it
     pip install -r requirements.txt
     python run.py                 # dashboard.html and one record per district in reports/
-    python charts.py              # the figures above
+    python analysis.py            # statistics and the web app data
+    python charts.py              # figures
     python -m unittest discover -s tests
+    node --test tests/app.test.js
 
 ## Limits
 Explanations describe the model, not what causes groundwater to fall. Correlated inputs share credit.
 SHAP values are computed exactly in `audit.py`, without the `shap` library.
+
+## What is in the box
+| Path | What it holds |
+|---|---|
+| `audit.py` | model, explanations, review flags |
+| `analysis.py` | statistics and model export |
+| `run.py` | records and reports |
+| `docs/` | the web app |
+| `tests/` | Python and JavaScript tests |
 
 ## About this work
 I am Prathvi G Bhatti. I work in presales and solution consulting, and my MSc in Machine Learning
