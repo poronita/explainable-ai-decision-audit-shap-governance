@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainable AI Decision Audit</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f6f4;color:#1c1c1a}
+main{max-width:980px;margin:auto;padding:24px}
+section{background:#fff;border:1px solid #e3e3de;border-radius:10px;padding:18px;margin:14px 0;overflow-x:auto}
+h1{margin:0 0 4px} h2{font-size:17px;margin:0 0 10px} p.sub{color:#5f5f58;margin:0}
+table{border-collapse:collapse;width:100%} td,th{padding:6px 8px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+select,input,button{font:inherit;padding:6px 10px}
+.score{font-size:40px;font-weight:700}.flag{background:#fff4d6;padding:8px 12px;border-radius:6px}
+svg text{font-size:12px;fill:#333}
+</style>
+</head>
+<body>
+<main>
+<h1>Explainable AI Decision Audit</h1>
+<p class="sub">Groundwater stress prediction by district. Synthetic data, for demonstrating the audit method.</p>
+<section><h2>How far to trust the model</h2><div id="metrics"></div></section>
+<section><h2>One prediction at a time</h2>
+  <label>District <select id="pick"></select></label>
+  <div><span class="score" id="score"></span> <span id="band"></span></div>
+  <p id="flag" class="flag"></p>
+  <svg id="bars" width="100%" viewBox="0 0 900 260" role="img" aria-label="Contribution of each factor"></svg>
+  <p class="sub">Red pushes the stress score up, blue pulls it down, measured from the average district.</p>
+  <table id="inputs"></table>
+</section>
+<section><h2>Record your decision</h2>
+  <select id="decision"><option>Accept</option><option>Change</option><option>Reject</option></select>
+  <input id="reason" placeholder="Reason (required)" size="40">
+  <input id="who" placeholder="Reviewer">
+  <button id="save">Add to audit log</button>
+  <button id="export">Download log</button>
+  <table id="log"></table>
+</section>
+<section><h2>What matters across all districts</h2><table id="overall"></table></section>
+<section><h2>Regions compared</h2><table id="regions"></table></section>
+</main>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const row = (cells, tag="td") => "<tr>" + cells.map(c => `<${tag}>${esc(c)}</${tag}>`).join("") + "</tr>";
+const log = [];
+
+$("metrics").innerHTML = `On unseen districts the score is off by <b>${D.metrics.mae}</b> points on average (R² ${D.metrics.r2}). Explanations describe the model, not cause and effect.`;
+$("pick").innerHTML = D.records.map((r,i) => `<option value="${i}">${esc(r.district)} · ${esc(r.region)}</option>`).join("");
+
+function show(){
+  const r = D.records[$("pick").value];
+  $("score").textContent = r.score;
+  $("band").textContent = r.band;
+  $("flag").textContent = r.review.length ? "Needs a second look: " + r.review.join("; ") : "No automatic flag. A person still decides.";
+  const items = Object.entries(r.contributions).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const max = Math.max(...items.map(i => Math.abs(i[1])), 1);
+  $("bars").innerHTML = '<line x1="560" x2="560" y1="0" y2="256" stroke="#999"/>' + items.map(([f,v], i) => {
+    const w = Math.abs(v) / max * 270, x = v > 0 ? 560 : 560 - w, y = i * 32 + 6;
+    return `<text x="0" y="${y+14}">${esc(D.features[f])}</text><rect x="${x}" y="${y}" width="${w}" height="20" rx="3" fill="${v>0?'#d9534f':'#2a78d6'}"/><text x="${v>0?x+w+6:x-6}" y="${y+14}" text-anchor="${v>0?'start':'end'}">${v>0?'+':''}${v.toFixed(1)}</text>`;
+  }).join("");
+  $("inputs").innerHTML = row(["Input","Value"],"th") + Object.entries(r.inputs).map(([f,v]) => row([D.features[f], v])).join("");
+}
+function drawLog(){
+  $("log").innerHTML = log.length ? row(["District","Model","Decision","Reason","Reviewer","Time"],"th") +
+    log.map(e => row([e.district, e.band, e.decision, e.reason, e.reviewer, e.time])).join("") : "";
+}
+$("pick").onchange = show;
+$("save").onclick = () => {
+  const reason = $("reason").value.trim(), who = $("who").value.trim();
+  if (!reason || !who) return alert("Please give a reason and your name.");
+  const r = D.records[$("pick").value];
+  log.push({district:r.district, input_hash:r.input_hash, score:r.score, band:r.band,
+            decision:$("decision").value, reason, reviewer:who, time:new Date().toISOString()});
+  $("reason").value = ""; drawLog();
+};
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(log, null, 2)], {type:"application/json"}));
+  a.download = "audit-log.json"; a.click();
+};
+$("overall").innerHTML = row(["Factor","Average effect (points)"],"th") +
+  Object.entries(D.overall).sort((a,b) => b[1]-a[1]).map(([f,v]) => row([D.features[f], v])).join("");
+$("regions").innerHTML = row(["Region","Districts","Mean score","Critical","Main driver","Effect"],"th") +
+  Object.entries(D.regions).map(([k,v]) => row([k, v.districts, v.mean_score, v.critical, v.main_driver, (v.driver_effect>0?"+":"")+v.driver_effect])).join("");
+show();
+</script>
+</body>
+</html>
